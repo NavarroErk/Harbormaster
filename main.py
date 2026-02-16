@@ -1,9 +1,23 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import subprocess
 import json
 
 app = FastAPI()
+
+origins = [
+    "http://192.168.40.175:5173",
+    "http://localhost:5173",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Define the name of the config file
 file_name_config = "config.json"
@@ -11,12 +25,16 @@ file_name_config = "config.json"
 # Load JSON data to variable
 with open(file_name_config, "r") as config_data:
     config = json.load(config_data)
-    config_scripts = config["scripts"]
+    config_scripts = config["dashboard"]["scripts"]
 
 # Root Endpoint
 @app.get("/")
 def get_root():
     return {"Endpoint Reached: " : "/"}
+
+@app.get("/config")
+def get_config():
+    return config
 
 # Define Argument Structure
 class Arguments(BaseModel):
