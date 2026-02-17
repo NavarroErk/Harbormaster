@@ -63,8 +63,10 @@ def execute_script(script_name: str, args: Arguments):
                         text=True, # Decodes output as a string
                         check=True, # Raises an exception on non-zero exit status
                     )
-                    print("STDOUT:", result.stdout)
-                    print("STDERR:", result.stderr)
+                    if result.stdout:
+                        print("STDOUT:", result.stdout)
+                    else:
+                        print("STDERR:", result.stderr)
                     return {"Result" : result.stdout}
                 except subprocess.CalledProcessError as e:
                     print(f"Command failed with return code {e.returncode}")
