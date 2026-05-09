@@ -1,0 +1,129 @@
+{
+    "dashboard": {
+        "graph-cards": {
+            "graph-name-1": {
+                "src-url": "http://192.168.40.175:3000/d-solo/adpqm7q/rack?orgId=1&from=now-5m&to=now&timezone=browser&refresh=5s&panelId=panel-3&__feature.dashboardSceneSolo=true"
+            },
+            "graph-name-2": {
+                "src-url": "http://192.168.40.175:3000/d-solo/adpqm7q/rack?orgId=1&from=now-5m&to=now&timezone=browser&refresh=5s&panelId=panel-1&__feature.dashboardSceneSolo=true"
+            }
+        },
+        "machine-cards": {
+            "machine-name-1": {
+                "ip-address": "192.168.10.11",
+                "job-triggers": {
+                    "job-trigger-name-1": {
+                        "type": "trigger-bar trigger-restart",
+                        "task": "restart",
+                        "description": "This script will restart the xxx machine"
+                    },
+                    "job-trigger-name-2": {
+                        "type": "trigger-bar trigger-restart",
+                        "task": "restart",
+                        "description": "This script will restart the xxx service"
+                    }
+                }
+            },
+            "machine-name-2": {
+                "ip-address": "192.168.10.12",
+                "job-triggers": {
+                    "restart-machine": {
+                        "type": "trigger-bar trigger-restart",
+                        "task": "restart",
+                        "description": "This script will restart the machine"
+                    }
+                }
+            },
+            "windows-client": {
+                "ip-address": "192.158.40.158",
+                "job-triggers": {
+                    "restart-machine": {
+                        "type": "trigger-bar trigger-restart",
+                        "task": "restart",
+                        "description": "This script will restart the machine"
+                    }
+                }
+            },
+            "test-machine": {
+                "ip-address": "192.168.40.68",
+                "job-triggers": {
+                    "restart-machine": {
+                        "type": "trigger-bar trigger-restart",
+                        "task": "restart",
+                        "description": "This script will restart the machine"
+                    }
+                }
+            }
+        },
+        "scripts": {
+            "scripts-demo": {
+                "hello-world": {
+                    "host": "user@192.168.40.54",
+                    "path": "/home/user/tools/scripts/hello-world.sh",
+                    "description": "When executed, this script echoes the string 'Hello World'",
+                    "arguments": []
+                },
+                "hello-argument": {
+                    "host": "user@192.168.40.54",
+                    "path": "/home/user/tools/scripts/hello-argument.sh",
+                    "description": "When executed with an argument, this script echoes the string 'Hello {argument}'",
+                    "arguments": []
+                },
+                "hello": {
+                    "host": "user@192.168.40.54",
+                    "path": "/home/user/tools/scripts/hello.sh",
+                    "description": "When executed with an argument, this script echoes the string 'Hello {argument}'",
+                    "arguments": []
+                }
+            },
+            "scripts-manage-files": {
+                "manage-file": {
+                    "host": "user@192.168.40.54",
+                    "path": "/home/user/tools/scripts/hello-argument.sh",
+                    "description": "When executed with an argument, this script echoes the string 'Hello {argument}'",
+                    "arguments": []
+                }
+            },
+            "scripts-manage-plex": {
+                "plex-scan-movies": {
+                    "host": "user@192.168.40.54",
+                    "path": "/home/user/tools/scripts/plex-scan-movies.sh",
+                    "description": "When executed with an argument, this script runs a scan of the Movies library on Plex",
+                    "arguments": []
+                },
+                "plex-scan-tv": {
+                    "host": "user@192.168.40.54",
+                    "path": "/home/user/tools/scripts/plex-scan-tv.sh",
+                    "description": "When executed with an argument, this script runs a scan of the TV Shows library on Plex",
+                    "arguments": []
+                },
+                "plex-scan-music": {
+                    "host": "user@192.168.40.54",
+                    "path": "/home/user/tools/scripts/plex-scan-music.sh",
+                    "description": "When executed with an argument, this script runs a scan of the Music library on Plex",
+                    "arguments": []
+                }
+            },
+            "scripts-manage-lights": {
+                "set-dark-lights": {
+                    "host": "user@192.168.40.54",
+                    "path": "/home/user/tools/scripts/lights/set-dark-lights.sh",
+                    "description": "When executed, this script sets the LIFX lights to the pre-defined dark mode",
+                    "arguments": []
+                },
+                "set-day-lights": {
+                    "host": "user@192.168.40.54",
+                    "path": "/home/user/tools/scripts/lights/set-day-lights.sh",
+                    "description": "When executed, this script sets the LIFX lights to the pre-defined daylight mode",
+                    "arguments": []
+                },
+                "toggle-lamp": {
+                    "host": "user@192.168.40.54",
+                    "path": "/home/user/tools/scripts/lights/toggle-lamp.sh",
+                    "description": "When executed, this script toggles the power of the LIFX lamp light",
+                    "arguments": []
+                }
+            }
+        }
+    }
+}

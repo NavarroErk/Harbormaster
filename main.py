@@ -1,8 +1,9 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import subprocess
 import json
+import requests
 
 app = FastAPI()
 
@@ -26,6 +27,7 @@ file_name_config = "config.json"
 with open(file_name_config, "r") as config_data:
     config = json.load(config_data)
     config_scripts = config["dashboard"]["scripts"]
+    config_secrets = config["dashboard"]["secrets"]
 
 # Root Endpoint
 @app.get("/")
@@ -35,6 +37,10 @@ def get_root():
 @app.get("/config")
 def get_config():
     return config
+
+@app.put("/config")
+def update_config():
+    pass
 
 # Define Argument Structure
 class Arguments(BaseModel):
@@ -76,3 +82,49 @@ def execute_script(script_name: str, args: Arguments):
     # Raise Exception If No Matching Script Is Found
     raise HTTPException(status_code=404, detail="Script Not Found") 
 
+
+# plex events - play pause resume stop
+@app.post("/webhooks/plex")
+async def plex_webhook(request: Request):
+    form = await request.form()
+    payload = json.loads(form["payload"])
+
+    # requests.post(DISCORD_WEBHOOK_URL, json={
+    #     "content": f"{payload.get('event')}: ```{payload.get('Metadata').get("type")} - {payload.get("Metadata").get("title")}```"
+    # })
+    plex_secrets = config_secrets["plex"]
+    discord_secrets = config_secrets["discord"]
+    metadata = payload.get("Metadata")
+    thumb = metadata.get("thumb")
+    artist = metadata.get("grandparentTitle", "Unknown Artist")
+    album = metadata.get("parentTitle", "Unknown Album")
+    title = metadata.get("title", "Unknown Title")
+
+    thumb_url = f"{plex_secrets['plex-url']}{thumb}?X-Plex-Token={plex_secrets['plex-token']}" if thumb else None
+
+    image_response = requests.get(thumb_url)
+    requests.post(
+    discord_secrets["discord-webhook-url"],
+    files={
+        "file": ("thumb.jpg", image_response.content, "image/jpeg")
+    },
+    data={
+        "payload_json": json.dumps({
+            "embeds": [
+                {
+                    "title": title,
+                    "description": f"{artist} - {album}",
+                    "thumbnail": {
+                        "url": "attachment://thumb.jpg"
+                    }
+                }
+            ]
+        })
+    }
+)
+    
+    # print("Plex Event:", payload.get("event"))
+    print("title: ", title)
+
+
+    return {"status": "ok"}
