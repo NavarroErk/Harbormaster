@@ -1,0 +1,5 @@
+.venv
+__pycache__
+config.json
+config-backup.json
+static

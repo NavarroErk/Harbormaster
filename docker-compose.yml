@@ -1,0 +1,15 @@
+services:
+  harbormaster:
+    build: .
+    container_name: harbormaster
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      # folder holding config.json (with your secrets)
+      - ./config:/config
+      # ssh keys used to reach script hosts (copied in at startup)
+      - ~/.ssh:/ssh:ro

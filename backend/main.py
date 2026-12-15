@@ -1,27 +1,23 @@
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from pathlib import Path
 import subprocess
+import shlex
+import secrets
 import json
-import requests
+import os
 
 app = FastAPI()
 
-origins = [
-    "http://192.168.40.175:5173",
-    "http://localhost:5173",
-]
+# All API endpoints live under /api so they never clash with frontend pages
+api = APIRouter(prefix="/api")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Config file location (override with HARBORMASTER_CONFIG, e.g. in Docker)
+file_name_config = os.environ.get("HARBORMASTER_CONFIG", "config.json")
 
-# Define the name of the config file
-file_name_config = "config.json"
+# Built React app (frontend/dist). In Docker it is copied to ./static
+static_dir = Path(os.environ.get("HARBORMASTER_STATIC", Path(__file__).parent / "static"))
 
 # Load JSON data to variable
 with open(file_name_config, "r") as config_data:
@@ -29,16 +25,38 @@ with open(file_name_config, "r") as config_data:
     config_scripts = config["dashboard"]["scripts"]
     config_secrets = config["dashboard"]["secrets"]
 
-# Root Endpoint
-@app.get("/")
-def get_root():
-    return {"Endpoint Reached: " : "/"}
+# Tokens handed out by /login. Kept in memory, so restarting the backend logs everyone out.
+active_tokens = set()
 
-@app.get("/config")
+class LoginRequest(BaseModel):
+    password: str
+
+@api.post("/login")
+def login(body: LoginRequest):
+    # compare_digest avoids leaking info through response timing
+    if not secrets.compare_digest(body.password, config_secrets["harbormaster-password"]):
+        raise HTTPException(status_code=401, detail="Wrong password")
+    token = secrets.token_urlsafe(32)
+    active_tokens.add(token)
+    return {"token": token}
+
+@api.post("/logout")
+def logout(authorization: str = Header(default="")):
+    active_tokens.discard(authorization.removeprefix("Bearer "))
+    return {"status": "ok"}
+
+# Add `dependencies=[Depends(require_auth)]` to any endpoint that should need a login
+def require_auth(authorization: str = Header(default="")):
+    if authorization.removeprefix("Bearer ") not in active_tokens:
+        raise HTTPException(status_code=401, detail="Not logged in")
+
+@api.get("/config", dependencies=[Depends(require_auth)])
 def get_config():
-    return config
+    # never send secrets to the browser
+    dashboard = {k: v for k, v in config["dashboard"].items() if k != "secrets"}
+    return {"dashboard": dashboard}
 
-@app.put("/config")
+@api.put("/config", dependencies=[Depends(require_auth)])
 def update_config():
     pass
 
@@ -47,7 +65,7 @@ class Arguments(BaseModel):
     # Optional Argument(s)
     arguments: list[str] = []
 
-@app.post("/scripts/{script_name}")
+@api.post("/scripts/{script_name}", dependencies=[Depends(require_auth)])
 def execute_script(script_name: str, args: Arguments):
     for category in config_scripts:
         for script in config_scripts[category]:
@@ -56,10 +74,9 @@ def execute_script(script_name: str, args: Arguments):
                 script_info = config_scripts[category][script]
                 host = script_info["host"]
                 path = script_info["path"]
-                # join arguments from list to space-separated string
-                arguments = " ".join(args.arguments)
-                # combine script path and arguments to form command
-                command = f"{path} {arguments}"
+                # quote path and each argument so the remote shell treats them as plain text
+                # (prevents injection like "bob; rm -rf ~")
+                command = " ".join([shlex.quote(path)] + [shlex.quote(arg) for arg in args.arguments])
                 print("\nHost:", host,  "\nCommand:", command)
                 # attempt to make ssh connection and run the command on the host machine
                 try:
@@ -80,51 +97,12 @@ def execute_script(script_name: str, args: Arguments):
                     return {"\nSTDOUT:" : e.stdout, "\nSTDERR:" : e.stderr}
 
     # Raise Exception If No Matching Script Is Found
-    raise HTTPException(status_code=404, detail="Script Not Found") 
+    raise HTTPException(status_code=404, detail="Script Not Found")
 
 
-# plex events - play pause resume stop
-@app.post("/webhooks/plex")
-async def plex_webhook(request: Request):
-    form = await request.form()
-    payload = json.loads(form["payload"])
+app.include_router(api)
 
-    # requests.post(DISCORD_WEBHOOK_URL, json={
-    #     "content": f"{payload.get('event')}: ```{payload.get('Metadata').get("type")} - {payload.get("Metadata").get("title")}```"
-    # })
-    plex_secrets = config_secrets["plex"]
-    discord_secrets = config_secrets["discord"]
-    metadata = payload.get("Metadata")
-    thumb = metadata.get("thumb")
-    artist = metadata.get("grandparentTitle", "Unknown Artist")
-    album = metadata.get("parentTitle", "Unknown Album")
-    title = metadata.get("title", "Unknown Title")
-
-    thumb_url = f"{plex_secrets['plex-url']}{thumb}?X-Plex-Token={plex_secrets['plex-token']}" if thumb else None
-
-    image_response = requests.get(thumb_url)
-    requests.post(
-    discord_secrets["discord-webhook-url"],
-    files={
-        "file": ("thumb.jpg", image_response.content, "image/jpeg")
-    },
-    data={
-        "payload_json": json.dumps({
-            "embeds": [
-                {
-                    "title": title,
-                    "description": f"{artist} - {album}",
-                    "thumbnail": {
-                        "url": "attachment://thumb.jpg"
-                    }
-                }
-            ]
-        })
-    }
-)
-    
-    # print("Plex Event:", payload.get("event"))
-    print("title: ", title)
-
-
-    return {"status": "ok"}
+# Serve the frontend last, so /api routes take priority.
+# Skipped when there is no build (e.g. local dev, where Vite serves the frontend).
+if static_dir.is_dir():
+    app.mount("/", StaticFiles(directory=static_dir, html=True), name="frontend")

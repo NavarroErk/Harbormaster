@@ -1,4 +1,2 @@
-.venv
-__pycache__
-config.json
-config-backup.json
+config/
+node_modules/

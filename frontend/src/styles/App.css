@@ -1,0 +1,197 @@
+/* #region App */
+
+body,
+#root {
+    margin: 0;
+    display: flex;
+    place-items: center;
+    height: 100%;
+    width: 100%;
+}
+
+body {
+    background-color: #000731;
+    color: white;
+    user-select: none;
+}
+
+#root {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    padding: 10px;
+}
+
+.graph-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    background-color: #19277684;
+    height: 100%;
+    padding: 10px;
+    border: 1px solid rgb(0, 88, 219);
+    border-radius: 10px;
+}
+
+.control-panel {
+    background-color: #19277684;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    width: 60%;
+    padding: 10px;
+    border: 1px solid rgb(0, 88, 219);
+    border-radius: 10px;
+    /* margin: 5px; */
+}
+
+.service-trigger-container {
+    display: flex;
+    justify-content: space-evenly;
+    width: 100%;
+    height: 25%;
+    padding: 10px;
+    /* border: 1px solid white; */
+    margin-bottom: 10px;
+}
+
+.job-trigger-container {
+    width: 100%;
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    /* padding: 10px; */
+}
+
+/* #endregion App */
+
+
+
+/* #region react-tabs */
+.react-tabs {
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    /* border: 1px solid white; */
+}
+
+.react-tabs>div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.react-tabs__tab--selected::after {
+    display: none;
+}
+
+/* #endregion react-tabs */
+
+
+
+
+/* #region GraphCard */
+.graph-card {
+    width: 100%;
+    /* height: 100%; */
+    resize: vertical;
+    overflow: hidden;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.graph-card>iframe {
+    /* aspect-ratio: 450 / 200; */
+    /* maintains 450x220 proportion */
+    border: 1px solid rgb(90, 90, 90);
+    border-radius: 10px;
+    width: 100%;
+    height: 100%;
+}
+
+/* #endregion GraphCard */
+
+
+
+/* #region MachineCard */
+.machine-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.machine-card>p {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: rgba(227, 227, 227, 0.728);
+}
+
+.dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    background-color: black;
+}
+
+/* #endregion MachineCard */
+
+
+
+
+
+
+/* #region JobTrigger  */
+.trigger-bar {
+    border: 1px solid white;
+    background-color: transparent;
+}
+
+.trigger-tile {
+    border: 1px solid white;
+    flex-grow: 1;
+    /* height: 120px; */
+    /* width: 120px; */
+}
+
+.trigger-restart {
+    border: 1px solid rgb(0, 231, 0);
+    color: rgb(0, 231, 0);
+}
+
+.trigger-shutdown {
+    border: 1px solid red;
+    color: red;
+}
+
+/* #endregion JobTrigger */
+/* #region Login */
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: auto;
+    padding: 24px;
+    background-color: #19277684;
+    border: 1px solid rgb(0, 88, 219);
+    border-radius: 10px;
+}
+
+.login-form input,
+.login-form button {
+    padding: 8px;
+    border-radius: 6px;
+}
+
+.login-error {
+    color: #ff6b6b;
+}
+
+.logout-button {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+}
+
+/* #endregion Login */
