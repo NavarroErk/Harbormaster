@@ -1,8 +1,21 @@
 import { PowerButton, Ports, IoShield, PowerSupply } from "./ServerArt";
 
+// Turn seconds into d, h or m
+function formatActiveTime(seconds) {
+  if (seconds >= 86400) {
+    return `${Math.floor(seconds / 86400)}d`;
+  }
+  if (seconds >= 3600) {
+    return `${Math.floor(seconds / 3600)}h`;
+  }
+  return `${Math.floor(seconds / 60)}m`;
+}
+
 // One server in the rack. The whole thing is a button.
 function ServerUnit({ server, liveServer }) {
-  const status = liveServer?.active ? `Active ${liveServer?.uptime}` : "Down";
+  const status = liveServer?.active
+    ? `Active ${formatActiveTime(liveServer.uptime)}`
+    : "Down";
 
   // The color square, name and status. Both sizes use this.
   const label = (

@@ -4,8 +4,7 @@ from pydantic import BaseModel
 from pathlib import Path
 from typing import Any
 import json
-import os
-from prometheus import list_jobs
+from prometheus import list_jobs, list_usages, CPU_QUERY, MEMORY_QUERY, DISK_QUERY
 from config import CONFIG_PATH, init_config
 
 app = FastAPI()
@@ -24,6 +23,21 @@ with open(CONFIG_PATH) as file:
 def get_servers_prometheus() -> list[dict[str, str | Any]]:
     prometheus_jobs = list_jobs()
     return prometheus_jobs
+
+@api.get("/cpu_usages_prometheus")
+def get_cpu_usages_prometheus():
+    prometheus_cpu_usages = list_usages(CPU_QUERY)
+    return prometheus_cpu_usages
+
+@api.get("/memory_usages_prometheus")
+def get_memory_usages_prometheus():
+    prometheus_memory_usages = list_usages(MEMORY_QUERY)
+    return prometheus_memory_usages
+
+@api.get("/disk_usages_prometheus")
+def get_disk_usages_prometheus():
+    prometheus_disk_usages = list_usages(DISK_QUERY)
+    return prometheus_disk_usages
 
 # Use BaseModel to define the body type for server_list
 class Server(BaseModel):

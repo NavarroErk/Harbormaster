@@ -64,4 +64,5 @@ h2 {
 /* The three graphs split the row evenly */
 .bottom-row > div {
   flex: 1;
+  padding: 0;
 }

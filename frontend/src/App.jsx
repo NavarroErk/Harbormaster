@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
+import "./styles/App.css";
+
+import axios from "axios";
+
 import Homelab from "./components/Homelab";
 import Logs from "./components/Logs";
-import "./styles/App.css";
-import axios from "axios";
+import Graph from "./components/Graph";
 
 function App() {
   const [configServers, setConfigServers] = useState([]);
@@ -13,7 +16,6 @@ function App() {
       try {
         const res = await axios.get("/api/servers_config");
         setConfigServers(res.data);
-        // Toast here
       } catch (error) {
         // Toast here
         console.log(error);
@@ -24,7 +26,6 @@ function App() {
       try {
         const res = await axios.get("/api/servers_prometheus");
         setPrometheusServers(res.data);
-        // Toast here
       } catch (error) {
         // Toast here
         console.log(error);
@@ -33,6 +34,14 @@ function App() {
 
     getServersFromConfig();
     getServersFromPrometheus();
+
+    const liveServersRefreshInterval = setInterval(() => {
+      getServersFromPrometheus();
+    }, 5000);
+
+    return () => {
+      clearInterval(liveServersRefreshInterval);
+    };
   }, []);
 
   return (
@@ -49,9 +58,21 @@ function App() {
       </div>
 
       <div className="bottom-row">
-        <div className="cpu"></div>
-        <div className="memory"></div>
-        <div className="disk"></div>
+        <Graph
+          title="CPU"
+          endpoint="cpu_usages_prometheus"
+          configServers={configServers}
+        ></Graph>
+        <Graph
+          title="Memory"
+          endpoint="memory_usages_prometheus"
+          configServers={configServers}
+        ></Graph>
+        <Graph
+          title="Disk"
+          endpoint="disk_usages_prometheus"
+          configServers={configServers}
+        ></Graph>
       </div>
     </main>
   );
