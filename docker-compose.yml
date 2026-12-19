@@ -8,8 +8,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
+      - PROMETHEUS_URL=http://192.168.1.1:9090 # change to your Prometheus path
     volumes:
-      # folder holding config.json (with your secrets)
+      # folder holding config.json
       - ./config:/config
-      # ssh keys used to reach script hosts (copied in at startup)
-      - ~/.ssh:/ssh:ro

@@ -1,0 +1,13 @@
+/* One entry in the bottom list - two lines, stacked */
+.selected-server {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.selected-server-line {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}

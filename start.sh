@@ -13,15 +13,6 @@ if ! getent passwd "$PUID" >/dev/null; then
 fi
 APP_HOME=$(getent passwd "$PUID" | cut -d: -f6)
 
-# copy mounted ssh keys (read-only mount at /ssh) with the permissions ssh requires
-if [ -d /ssh ]; then
-    mkdir -p "$APP_HOME/.ssh"
-    cp -r /ssh/. "$APP_HOME/.ssh/"
-    chown -R "$PUID:$PGID" "$APP_HOME/.ssh"
-    chmod 700 "$APP_HOME/.ssh"
-    find "$APP_HOME/.ssh" -type f -exec chmod 600 {} +
-fi
-
 # config folder must be writable by the app (PUT /api/config)
 mkdir -p /config
 if [ "$(stat -c %u:%g /config)" != "$PUID:$PGID" ]; then

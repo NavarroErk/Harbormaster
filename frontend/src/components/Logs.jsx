@@ -1,0 +1,20 @@
+import { useState } from "react";
+import Settings from "./Settings";
+
+function Logs() {
+  const [settingsIsShowing, setSettingsIsShowing] = useState(false);
+
+  return (
+    <div className="logs">
+      <div className="top-bar">
+        <h2>Logs</h2>
+        <button onClick={() => setSettingsIsShowing(true)}>X</button>
+      </div>
+      {settingsIsShowing && (
+        <Settings setSettingsIsShowing={setSettingsIsShowing} />
+      )}
+    </div>
+  );
+}
+
+export default Logs;

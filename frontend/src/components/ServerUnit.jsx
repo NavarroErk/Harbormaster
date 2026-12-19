@@ -1,0 +1,52 @@
+import { PowerButton, Ports, IoShield, PowerSupply } from "./ServerArt";
+
+// One server in the rack. The whole thing is a button.
+function ServerUnit({ server }) {
+  const status = server.up ? `Up ${server.uptime}` : "Down";
+
+  // The color square, name and status. Both sizes use this.
+  const label = (
+    <div className="server-label">
+      <span className="server-color" style={{ backgroundColor: server.color }}></span>
+      <span className="server-name">{server.name}</span>
+      <span className="server-status">{status}</span>
+    </div>
+  );
+
+  // Example: "server size-1 down"
+  const className = `server size-${server.size} ${server.up ? "up" : "down"}`;
+
+  function handleClick() {
+    console.log("Clicked:", server.name);
+  }
+
+  // 2U looks like a mini-ITX server
+  if (server.size === 2) {
+    return (
+      <button className={className} onClick={handleClick}>
+        <div className="itx-left">
+          <div className="itx-top">
+            <PowerButton />
+            {label}
+          </div>
+          <IoShield />
+        </div>
+        <PowerSupply />
+      </button>
+    );
+  }
+
+  // 1U looks like a ThinkCentre
+  return (
+    <button className={className} onClick={handleClick}>
+      <PowerButton />
+      <Ports />
+      <div className="tiny-right">
+        {label}
+        <div className="vents"></div>
+      </div>
+    </button>
+  );
+}
+
+export default ServerUnit;

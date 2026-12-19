@@ -10,11 +10,6 @@ RUN npm run build
 FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-# ssh: scripts run on remote hosts over SSH
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends openssh-client \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -25,7 +20,7 @@ ENV UV_COMPILE_BYTECODE=1 \
 COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY backend/main.py ./
+COPY backend/*.py ./
 
 # Copy React build output into backend static folder
 COPY --from=frontend /app/dist ./static

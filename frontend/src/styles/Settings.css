@@ -1,0 +1,45 @@
+/* Covers the whole dashboard and centers the square */
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #0e0e0f;
+}
+
+/* The actual square with the settings in it */
+.settings {
+  width: 90vmin;
+  height: 90vmin;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background-color: #18181a;
+  border: 1px solid #38383c;
+}
+
+/* One line - text on left, buttons on right */
+.settings-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* A title with a description under it */
+.settings-text {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Takes all the leftover height, so the log out button stays at the bottom */
+.settings-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

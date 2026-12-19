@@ -1,49 +1,24 @@
-import { useEffect, useState } from "react";
-import ControlPanel from "./components/ControlPanel";
-import GraphContainer from "./components/GraphContainer";
-import Login from "./components/Login";
-import { apiFetch, getToken, clearToken } from "./functions";
+import Homelab from "./components/Homelab";
+import Logs from "./components/Logs";
 import "./styles/App.css";
 
 function App() {
-  const [loggedIn, setLoggedIn] = useState(!!getToken());
-  const [dashConfig, setDashConfig] = useState(null);
-
-  useEffect(() => {
-    if (!loggedIn) return;
-    const fetchConfig = async () => {
-      try {
-        const res = await apiFetch("/config");
-        const data = await res.json();
-        setDashConfig(data["dashboard"]);
-      } catch (err) {
-        console.error("Failed to load config:", err);
-      }
-    };
-    fetchConfig();
-  }, [loggedIn]);
-
-  async function handleLogout() {
-    await apiFetch("/logout", { method: "POST" });
-    clearToken();
-    setDashConfig(null);
-    setLoggedIn(false);
-  }
-
-  if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />;
-
   return (
-    <>
-      <button className="logout-button" onClick={handleLogout}>
-        Log out
-      </button>
-      <div className="graph-container">
-        <GraphContainer dashConfig={dashConfig}></GraphContainer>
+    <main>
+      <div className="top-row">
+        <Homelab />
+        <div className="services">
+          <h2>Services</h2>
+        </div>
+        <Logs />
       </div>
-      <div className="control-panel">
-        <ControlPanel dashConfig={dashConfig}></ControlPanel>
+
+      <div className="bottom-row">
+        <div className="cpu"></div>
+        <div className="memory"></div>
+        <div className="disk"></div>
       </div>
-    </>
+    </main>
   );
 }
 
