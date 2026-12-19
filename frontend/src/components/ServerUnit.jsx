@@ -1,20 +1,23 @@
 import { PowerButton, Ports, IoShield, PowerSupply } from "./ServerArt";
 
 // One server in the rack. The whole thing is a button.
-function ServerUnit({ server }) {
-  const status = server.up ? `Up ${server.uptime}` : "Down";
+function ServerUnit({ server, liveServer }) {
+  const status = liveServer?.active ? `Active ${liveServer?.uptime}` : "Down";
 
   // The color square, name and status. Both sizes use this.
   const label = (
     <div className="server-label">
-      <span className="server-color" style={{ backgroundColor: server.color }}></span>
+      <span
+        className="server-color"
+        style={{ backgroundColor: server.color }}
+      ></span>
       <span className="server-name">{server.name}</span>
       <span className="server-status">{status}</span>
     </div>
   );
 
   // Example: "server size-1 down"
-  const className = `server size-${server.size} ${server.up ? "up" : "down"}`;
+  const className = `server size-${server.size} ${liveServer?.active ? "active" : "down"}`;
 
   function handleClick() {
     console.log("Clicked:", server.name);

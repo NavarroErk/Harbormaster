@@ -6,7 +6,7 @@ import "../styles/Settings.css";
 const downServers = ["NAS", "Client"];
 const stoppedServices = ["Immich"];
 
-function Settings({ setSettingsIsShowing }) {
+function Settings({ setSettingsIsShowing, setConfigServers }) {
   const [editServersIsShowing, setEditServersIsShowing] = useState(false);
 
   return (
@@ -77,7 +77,10 @@ function Settings({ setSettingsIsShowing }) {
 
         {/* Opens on top of the settings modal */}
         {editServersIsShowing && (
-          <EditServers setEditServersIsShowing={setEditServersIsShowing} />
+          <EditServers
+            setEditServersIsShowing={setEditServersIsShowing}
+            setConfigServers={setConfigServers}
+          />
         )}
       </div>
     </div>

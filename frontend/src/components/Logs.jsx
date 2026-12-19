@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Settings from "./Settings";
 
-function Logs() {
+function Logs({ setConfigServers }) {
   const [settingsIsShowing, setSettingsIsShowing] = useState(false);
 
   return (
@@ -11,7 +11,10 @@ function Logs() {
         <button onClick={() => setSettingsIsShowing(true)}>X</button>
       </div>
       {settingsIsShowing && (
-        <Settings setSettingsIsShowing={setSettingsIsShowing} />
+        <Settings
+          setSettingsIsShowing={setSettingsIsShowing}
+          setConfigServers={setConfigServers}
+        />
       )}
     </div>
   );

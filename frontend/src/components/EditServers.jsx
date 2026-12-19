@@ -10,27 +10,41 @@ const colors = [
   { name: "Purple", value: "#d77bd0" },
 ];
 
-function EditServers({ setEditServersIsShowing }) {
+function EditServers({ setEditServersIsShowing, setConfigServers }) {
   // The servers picked, order here is the order in the homelab
-  const [selectedServers, setSelectedServers] = useState([]);
-  const [jobs, setJobs] = useState([]);
+  const [selectedEditServers, setSelectedEditServers] = useState([]);
+  const [prometheusServers, setPrometheusServers] = useState([]);
 
   useEffect(() => {
-    async function getJobs() {
+    async function getServersFromPrometheus() {
       try {
-        const res = await axios.get("/api/servers");
-        setJobs(res.data);
+        const res = await axios.get("/api/servers_prometheus");
+        setPrometheusServers(res.data);
+        // Toast here
       } catch (error) {
         // Toast here
         console.log(error);
       }
     }
-    getJobs();
+
+    async function getServersFromConfig() {
+      try {
+        const res = await axios.get("/api/servers_config");
+        setSelectedEditServers(res.data);
+        // Toast here
+      } catch (error) {
+        // Toast here
+        console.log(error);
+      }
+    }
+
+    getServersFromPrometheus();
+    getServersFromConfig();
   }, []);
 
   // The top list only shows jobs you haven't picked yet
-  const availableJobs = jobs.filter(
-    (job) => !selectedServers.some((server) => server.job === job.job),
+  const availableJobs = prometheusServers.filter(
+    (job) => !selectedEditServers.some((server) => server.job === job.job),
   );
 
   // Add a job to the end of the bottom list
@@ -41,17 +55,19 @@ function EditServers({ setEditServersIsShowing }) {
       size: 1,
       color: colors[0].value,
     };
-    setSelectedServers([...selectedServers, newServer]);
+    setSelectedEditServers([...selectedEditServers, newServer]);
   }
 
   function removeServer(job) {
-    setSelectedServers(selectedServers.filter((server) => server.job !== job));
+    setSelectedEditServers(
+      selectedEditServers.filter((server) => server.job !== job),
+    );
   }
 
   // Change one thing about one server, like its name or color
   function changeServer(job, field, value) {
-    setSelectedServers(
-      selectedServers.map((server) =>
+    setSelectedEditServers(
+      selectedEditServers.map((server) =>
         server.job === job ? { ...server, [field]: value } : server,
       ),
     );
@@ -59,11 +75,22 @@ function EditServers({ setEditServersIsShowing }) {
 
   // Swap server with the one above it (-1) or below it (1)
   function moveServer(index, direction) {
-    const newList = [...selectedServers];
+    const newList = [...selectedEditServers];
     const otherIndex = index + direction;
-    newList[index] = selectedServers[otherIndex];
-    newList[otherIndex] = selectedServers[index];
-    setSelectedServers(newList);
+    newList[index] = selectedEditServers[otherIndex];
+    newList[otherIndex] = selectedEditServers[index];
+    setSelectedEditServers(newList);
+  }
+
+  async function applyServerChanges(serverList) {
+    try {
+      const res = await axios.put("/api/servers_config", serverList);
+      setConfigServers(res.data);
+      // Toast here
+    } catch (error) {
+      // Toast here
+      console.log(error);
+    }
   }
 
   return (
@@ -95,7 +122,7 @@ function EditServers({ setEditServersIsShowing }) {
 
         {/* Bottom list - the servers you picked */}
         <div className="settings-list">
-          {selectedServers.map((server, index) => (
+          {selectedEditServers.map((server, index) => (
             <div className="selected-server" key={server.job}>
               {/* First line - user's name for it, then the Prometheus name */}
               <div className="selected-server-line">
@@ -145,7 +172,7 @@ function EditServers({ setEditServersIsShowing }) {
                 </button>
                 <button
                   aria-label="Move down"
-                  disabled={index === selectedServers.length - 1}
+                  disabled={index === selectedEditServers.length - 1}
                   onClick={() => moveServer(index, 1)}
                 >
                   ↓
@@ -155,6 +182,10 @@ function EditServers({ setEditServersIsShowing }) {
             </div>
           ))}
         </div>
+
+        <button onClick={() => applyServerChanges(selectedEditServers)}>
+          Apply
+        </button>
       </div>
     </div>
   );

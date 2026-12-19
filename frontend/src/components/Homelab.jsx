@@ -1,18 +1,27 @@
 import ServerUnit from "./ServerUnit";
-import { servers } from "../servers";
 import "../styles/Homelab.css";
 
 // The Homelab box - a heading, and a rack with one unit per server
-function Homelab() {
+function Homelab({ configServers, prometheusServers }) {
   return (
     <div className="homelab">
       <div className="top-bar">
         <h2>Homelab</h2>
       </div>
       <div className="rack">
-        {servers.map((server) => (
-          <ServerUnit key={server.job} server={server} />
-        ))}
+        {configServers.map((confServer) => {
+          const liveServer = prometheusServers.find(
+            (promServer) => promServer.job === confServer.job,
+          );
+
+          return (
+            <ServerUnit
+              key={confServer.job}
+              server={confServer}
+              liveServer={liveServer}
+            />
+          );
+        })}
       </div>
     </div>
   );
