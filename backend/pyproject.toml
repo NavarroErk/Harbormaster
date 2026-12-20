@@ -6,5 +6,6 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168.1",
     "httpx>=0.29.0",
+    "picogrid-ecn-client>=0.2.0",
     "uvicorn>=0.57.0",
 ]
