@@ -1,13 +1,26 @@
 from fastapi import FastAPI, APIRouter
 from fastapi.staticfiles import StaticFiles
+from contextlib import asynccontextmanager
 from pydantic import BaseModel
 from pathlib import Path
 from typing import Any
+import asyncio
 import json
+
 from prometheus import list_jobs, list_usages, CPU_QUERY, MEMORY_QUERY, DISK_QUERY
 from config import CONFIG_PATH, init_config
+from mock_ecn import run_mock_ecn
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app:FastAPI):
+    # startup logic
+    mock_ecn_task = asyncio.create_task(run_mock_ecn())
+    
+    yield
+    # shutdown logic (as necessary)
+    mock_ecn_task.cancel()
+
+app = FastAPI(lifespan=lifespan)
 
 # Every endpoint starts with /api, so it never clashes with the frontend
 api = APIRouter(prefix="/api")
