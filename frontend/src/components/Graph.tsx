@@ -10,8 +10,10 @@ import {
   Tooltip,
 } from "recharts";
 
+import { ConfigServer, ServerUsage } from "../types";
+
 // Turn Prometheus seconds into human-readable clock time
-function formatTime(seconds) {
+function formatTime(seconds: number) {
   return new Date(seconds * 1000).toLocaleTimeString([], {
     hour: "numeric",
     minute: "2-digit",
@@ -19,7 +21,7 @@ function formatTime(seconds) {
 }
 
 // 10 and up returns a whole number. Below 10 returns rounded to one decimal
-function formatPercent(value) {
+function formatPercent(value: number) {
   if (value >= 10) {
     return `${value.toFixed(0)}%`;
   }
@@ -35,13 +37,18 @@ const tooltipStyle = {
   transform: "translate(-50%, -100%)",
 };
 
-function Graph({ title, endpoint, configServers }) {
-  const [metrics, setMetrics] = useState([]);
+function Graph({ title, endpoint, configServers } : {
+  title: string;
+  endpoint: string;
+  configServers: ConfigServer[];
+}) {
+
+  const [metrics, setMetrics] = useState<ServerUsage[]>([]);
 
   useEffect(() => {
     async function getUsagesFromPrometheus() {
       try {
-        const res = await axios.get(`/api/${endpoint}`);
+        const res = await axios.get<ServerUsage[]>(`/api/${endpoint}`);
         setMetrics(res.data);
       } catch (error) {
         // Toast here
@@ -111,8 +118,8 @@ function Graph({ title, endpoint, configServers }) {
         <Tooltip
           contentStyle={tooltipStyle}
           wrapperStyle={{ zIndex: 10 }}
-          labelFormatter={formatTime}
-          formatter={formatPercent}
+          labelFormatter={(label) => formatTime(Number(label))}
+          formatter={(value) => formatPercent(Number(value))}
           offset={0}
           position={{ y: 34 }}
           allowEscapeViewBox={{ x: true, y: true }}

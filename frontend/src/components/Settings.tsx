@@ -1,12 +1,18 @@
 import { useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import EditServers from "./EditServers";
 import "../styles/Settings.css";
+import { ConfigServer } from "../types";
 
 // Fake data for now
 const downServers = ["NAS", "Client"];
 const stoppedServices = ["Immich"];
 
-function Settings({ setSettingsIsShowing, setConfigServers }) {
+function Settings({ setSettingsIsShowing, setConfigServers } : {
+  setSettingsIsShowing: Dispatch<SetStateAction<boolean>>;
+  setConfigServers: Dispatch<SetStateAction<ConfigServer[]>>;
+}) {
+  
   const [editServersIsShowing, setEditServersIsShowing] = useState(false);
 
   return (

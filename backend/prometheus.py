@@ -34,7 +34,7 @@ def list_jobs() -> list[dict[str, Any]]:
         None:
 
     Returns:
-        list[dict[str, str]]: Job, IP, Active-status for each job in Prometheus
+        list[dict[str, Any]]: Job, IP, Active-status, uptime for each job in Prometheus
 
     Raises:
         HTTPException: 502 If Prometheus can't be reached.

@@ -33,6 +33,7 @@ async def main() -> None:
                 )
                 # effector sends an Entity
                 await effector.entities.publish(container_entity)
+            print(f"Published entities at {datetime.now(timezone.utc)}")
             # ping docker every 5 seconds
             await asyncio.sleep(5)
             

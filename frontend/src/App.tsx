@@ -3,18 +3,21 @@ import "./styles/App.css";
 
 import axios from "axios";
 
+import type { ConfigServer, PrometheusServer } from "./types";
+
 import Homelab from "./components/Homelab";
 import Logs from "./components/Logs";
+import Services from "./components/Services";
 import Graph from "./components/Graph";
 
 function App() {
-  const [configServers, setConfigServers] = useState([]);
-  const [prometheusServers, setPrometheusServers] = useState([]);
+  const [configServers, setConfigServers] = useState<ConfigServer[]>([]);
+  const [prometheusServers, setPrometheusServers] = useState<PrometheusServer[]>([]);
 
   useEffect(() => {
     async function getServersFromConfig() {
       try {
-        const res = await axios.get("/api/servers_config");
+        const res = await axios.get<ConfigServer[]>("/api/servers_config");
         setConfigServers(res.data);
       } catch (error) {
         // Toast here
@@ -24,7 +27,7 @@ function App() {
 
     async function getServersFromPrometheus() {
       try {
-        const res = await axios.get("/api/servers_prometheus");
+        const res = await axios.get<PrometheusServer[]>("/api/servers_prometheus");
         setPrometheusServers(res.data);
       } catch (error) {
         // Toast here
@@ -51,9 +54,7 @@ function App() {
           configServers={configServers}
           prometheusServers={prometheusServers}
         />
-        <div className="services">
-          <h2>Services</h2>
-        </div>
+        <Services />
         <Logs setConfigServers={setConfigServers} />
       </div>
 

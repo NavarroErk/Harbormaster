@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import "../styles/EditServers.css";
 import axios from "axios";
+import type { ConfigServer, PrometheusServer } from "../types";
 
 // The colors you can pick for a server
 const colors = [
@@ -10,15 +12,18 @@ const colors = [
   { name: "Purple", value: "#d77bd0" },
 ];
 
-function EditServers({ setEditServersIsShowing, setConfigServers }) {
+function EditServers({ setEditServersIsShowing, setConfigServers } : {
+  setEditServersIsShowing: Dispatch<SetStateAction<boolean>>;
+  setConfigServers: Dispatch<SetStateAction<ConfigServer[]>>;
+}) {
   // The servers picked, order here is the order in the homelab
-  const [selectedEditServers, setSelectedEditServers] = useState([]);
-  const [prometheusServers, setPrometheusServers] = useState([]);
+  const [selectedEditServers, setSelectedEditServers] = useState<ConfigServer[]>([]);
+  const [prometheusServers, setPrometheusServers] = useState<PrometheusServer[]>([]);
 
   useEffect(() => {
     async function getServersFromPrometheus() {
       try {
-        const res = await axios.get("/api/servers_prometheus");
+        const res = await axios.get<PrometheusServer[]>("/api/servers_prometheus");
         setPrometheusServers(res.data);
         // Toast here
       } catch (error) {
@@ -29,7 +34,7 @@ function EditServers({ setEditServersIsShowing, setConfigServers }) {
 
     async function getServersFromConfig() {
       try {
-        const res = await axios.get("/api/servers_config");
+        const res = await axios.get<ConfigServer[]>("/api/servers_config");
         setSelectedEditServers(res.data);
         // Toast here
       } catch (error) {
@@ -48,33 +53,37 @@ function EditServers({ setEditServersIsShowing, setConfigServers }) {
   );
 
   // Add a job to the end of the bottom list
-  function addServer(job) {
+  function addServer(prometheusServer: PrometheusServer) {
     const newServer = {
-      job: job.job,
-      name: job.job,
+      job: prometheusServer.job,
+      name: prometheusServer.job,
       size: 1,
       color: colors[0].value,
     };
     setSelectedEditServers([...selectedEditServers, newServer]);
   }
 
-  function removeServer(job) {
+  function removeServer(serverName: string) {
     setSelectedEditServers(
-      selectedEditServers.filter((server) => server.job !== job),
+      selectedEditServers.filter((server) => server.job !== serverName),
     );
   }
 
   // Change one thing about one server, like its name or color
-  function changeServer(job, field, value) {
+  function changeServer(
+    serverName: string, 
+    field: "name" | "size" | "color", 
+    value: string | number
+  ) {
     setSelectedEditServers(
       selectedEditServers.map((server) =>
-        server.job === job ? { ...server, [field]: value } : server,
+        server.job === serverName ? { ...server, [field]: value } : server,
       ),
     );
   }
 
   // Swap server with the one above it (-1) or below it (1)
-  function moveServer(index, direction) {
+  function moveServer(index: number, direction: -1 | 1) {
     const newList = [...selectedEditServers];
     const otherIndex = index + direction;
     newList[index] = selectedEditServers[otherIndex];
@@ -82,9 +91,9 @@ function EditServers({ setEditServersIsShowing, setConfigServers }) {
     setSelectedEditServers(newList);
   }
 
-  async function applyServerChanges(serverList) {
+  async function applyServerChanges(serverList: ConfigServer[]) {
     try {
-      const res = await axios.put("/api/servers_config", serverList);
+      const res = await axios.put<ConfigServer[]>("/api/servers_config", serverList);
       setConfigServers(res.data);
       // Toast here
     } catch (error) {

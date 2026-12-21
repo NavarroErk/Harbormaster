@@ -31,7 +31,10 @@ export function Ports() {
 }
 
 // One USB port on the back of the mini-ITX
-function Usb({ x, y }) {
+function Usb({ x, y } : {
+  x: number;
+  y: number;
+}) {
   return (
     <>
       <rect x={x} y={y} width="13" height="6" rx="1" />
@@ -41,7 +44,11 @@ function Usb({ x, y }) {
 }
 
 // One round audio jack on the back of the mini-ITX
-function Jack({ x, y, color = "#c9a24a" }) {
+function Jack({ x, y, color = "#c9a24a" } : {
+  x: number;
+  y: number;
+  color?: string;
+}) {
   return <circle cx={x} cy={y} r="3.7" stroke={color} strokeWidth="1.7" />;
 }
 

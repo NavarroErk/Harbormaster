@@ -9,7 +9,7 @@ import json
 
 from prometheus import list_jobs, list_usages, CPU_QUERY, MEMORY_QUERY, DISK_QUERY
 from config import CONFIG_PATH, init_config
-from mock_ecn import run_mock_ecn
+from mock_ecn import run_mock_ecn, docker_containers
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
@@ -37,6 +37,23 @@ def get_servers_prometheus() -> list[dict[str, str | Any]]:
     prometheus_jobs = list_jobs()
     return prometheus_jobs
 
+# Use BaseModel to define the body type for server_list
+class Server(BaseModel):
+    job: str
+    name: str
+    size: int
+    color: str
+@api.put("/servers_config")
+def put_servers_config(server_list: list[Server]):
+    # convert objects of type 'Server' to dict then write to config
+    config["servers"] = [server.model_dump() for server in server_list]
+    CONFIG_PATH.write_text(json.dumps(config, indent=2))
+    return config["servers"]
+        
+@api.get("/servers_config")
+def get_servers_config() -> list[dict]:
+    return config["servers"]
+
 @api.get("/cpu_usages_prometheus")
 def get_cpu_usages_prometheus():
     prometheus_cpu_usages = list_usages(CPU_QUERY)
@@ -52,23 +69,10 @@ def get_disk_usages_prometheus():
     prometheus_disk_usages = list_usages(DISK_QUERY)
     return prometheus_disk_usages
 
-# Use BaseModel to define the body type for server_list
-class Server(BaseModel):
-    job: str
-    name: str
-    size: int
-    color: str
-
-@api.put("/servers_config")
-def put_servers_config(server_list: list[Server]):
-    # convert objects of type 'Server' to dict then write to config
-    config["servers"] = [server.model_dump() for server in server_list]
-    CONFIG_PATH.write_text(json.dumps(config, indent=2))
-    return config["servers"]
-        
-@api.get("/servers_config")
-def get_servers_config() -> list[dict]:
-    return config["servers"]
+@api.get("/docker_containers")
+def get_docker_containers() -> list[dict]:
+    print(list(docker_containers.values())[0])
+    return list(docker_containers.values())
 
 
 app.include_router(api)

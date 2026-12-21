@@ -1,7 +1,12 @@
 import { useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import Settings from "./Settings";
+import type { ConfigServer } from "../types";
 
-function Logs({ setConfigServers }) {
+function Logs({ setConfigServers } : {
+  setConfigServers: Dispatch<SetStateAction<ConfigServer[]>>;
+}) {
+  
   const [settingsIsShowing, setSettingsIsShowing] = useState(false);
 
   return (

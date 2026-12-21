@@ -1,0 +1,6 @@
+/* The Services box */
+.services {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

@@ -1,7 +1,9 @@
 import { PowerButton, Ports, IoShield, PowerSupply } from "./ServerArt";
+import type { ConfigServer, PrometheusServer } from "../types";
 
 // Turn seconds into d, h or m
-function formatActiveTime(seconds) {
+function formatActiveTime(seconds: number | null) {
+  if (seconds === null) return "";
   if (seconds >= 86400) {
     return `${Math.floor(seconds / 86400)}d`;
   }
@@ -12,7 +14,10 @@ function formatActiveTime(seconds) {
 }
 
 // One server in the rack. The whole thing is a button.
-function ServerUnit({ server, liveServer }) {
+function ServerUnit({ server, liveServer } : {
+  server: ConfigServer;
+  liveServer?: PrometheusServer;
+}) {
   const status = liveServer?.active
     ? `Active ${formatActiveTime(liveServer.uptime)}`
     : "Down";
