@@ -4,3 +4,78 @@
   flex-direction: column;
   gap: 8px;
 }
+
+/* Tiles fill the row, then wrap onto the next one */
+.service-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  grid-auto-rows: min-content;
+  gap: 8px;
+  align-content: start;
+}
+
+/* One tile - icon on top, name under it */
+.service-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+}
+
+.service-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.service-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The line under the title in a service modal */
+.service-modal-status {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.service-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 2px;
+}
+
+.service-dot.up {
+  background-color: #7ccf7a;
+}
+
+.service-dot.partial {
+  background-color: #ffe0a3;
+}
+
+.service-dot.down {
+  background-color: #ff4d4d;
+}
+
+/* The list of containers in a service modal */
+.container-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* One container - status dot, then its name and port */
+.container-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}

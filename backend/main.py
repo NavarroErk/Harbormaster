@@ -9,7 +9,7 @@ import json
 
 from prometheus import list_jobs, list_usages, CPU_QUERY, MEMORY_QUERY, DISK_QUERY
 from config import CONFIG_PATH, init_config
-from mock_ecn import run_mock_ecn, docker_containers
+from mock_ecn import run_mock_ecn, entities
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
@@ -71,8 +71,7 @@ def get_disk_usages_prometheus():
 
 @api.get("/docker_containers")
 def get_docker_containers() -> list[dict]:
-    print(list(docker_containers.values())[0])
-    return list(docker_containers.values())
+    return [entity for entity in entities.values() if entity["type"] == "container"]
 
 
 app.include_router(api)

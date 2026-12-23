@@ -1,7 +1,7 @@
 from picogrid_ecn_client import ECNClient
 from picogrid_ecn_client.testing import MockECN
 
-docker_containers = {}
+entities = {}
 
 async def run_mock_ecn() -> None:
     """Run the mock broker, and the backend client that listens to every effector."""
@@ -11,11 +11,12 @@ async def run_mock_ecn() -> None:
 
             # backend starts listening
             stream = await backend.entities.watch()
-                
+
             # backend reads the Entity
             async for event in stream:
-                docker_containers[str(event.entity.id)] = {
+                entities[str(event.entity.id)] = {
                     "name": event.entity.name,
+                    "type": event.entity.type,
                     "status": event.entity.status,
                     "server": event.entity.integration,
                     "last_seen": event.entity.recorded_at,

@@ -3,7 +3,7 @@ import "./styles/App.css";
 
 import axios from "axios";
 
-import type { ConfigServer, PrometheusServer } from "./types";
+import type { ConfigServer, PrometheusServer, DockerContainer } from "./types";
 
 import Homelab from "./components/Homelab";
 import Logs from "./components/Logs";
@@ -13,6 +13,7 @@ import Graph from "./components/Graph";
 function App() {
   const [configServers, setConfigServers] = useState<ConfigServer[]>([]);
   const [prometheusServers, setPrometheusServers] = useState<PrometheusServer[]>([]);
+  const [dockerContainers, setDockerContainers] = useState<DockerContainer[]>([]);
 
   useEffect(() => {
     async function getServersFromConfig() {
@@ -35,15 +36,31 @@ function App() {
       }
     }
 
+    async function getDockerContainers(){
+      try {
+        const res = await axios.get<DockerContainer[]>("/api/docker_containers")
+        setDockerContainers(res.data)
+      } catch (error) {
+        // Toast here
+        console.log(error);
+      }
+    }
+
     getServersFromConfig();
     getServersFromPrometheus();
+    getDockerContainers();
 
     const liveServersRefreshInterval = setInterval(() => {
       getServersFromPrometheus();
     }, 5000);
 
+    const dockerContainersRefreshInterval = setInterval(() => {
+      getDockerContainers();
+    }, 5000);
+
     return () => {
       clearInterval(liveServersRefreshInterval);
+      clearInterval(dockerContainersRefreshInterval);
     };
   }, []);
 
@@ -54,7 +71,7 @@ function App() {
           configServers={configServers}
           prometheusServers={prometheusServers}
         />
-        <Services />
+        <Services dockerContainers={dockerContainers} />
         <Logs setConfigServers={setConfigServers} />
       </div>
 
