@@ -3,6 +3,7 @@ import type { Dispatch, SetStateAction } from "react";
 import "../styles/Services.css";
 import "../styles/Settings.css";
 import type { DockerContainer } from "../types";
+import axios from "axios";
 
 // The Services box - a heading, and a tile for each service
 function Services({ dockerContainers } : {
@@ -82,7 +83,9 @@ function ServiceModal({ project, groupedDockerContainers, setDockerServiceShowin
   groupedDockerContainers: DockerContainer[];
   setDockerServiceShowing: Dispatch<SetStateAction<string | null>>;
 }) {
-  
+
+  console.log(groupedDockerContainers)
+  const [containerActionPending, setContainerActionPending] = useState(false);
 
   // Which server the containers are on, and its address - they are all on the same one
   const server = groupedDockerContainers[0].server;
@@ -112,13 +115,41 @@ function ServiceModal({ project, groupedDockerContainers, setDockerServiceShowin
     return null;
   }
 
+  async function executeDockerProjectAction(
+    action: "start" | "stop" | "restart", 
+  ){
+    let body = {
+      project_name: groupedDockerContainers[0].project,
+      action: action,
+      server: groupedDockerContainers[0].server
+    }
+
+    try {
+      setContainerActionPending(true);
+      const res = await axios.post("/api/container_action", body, {timeout: 60000}) // longer timeout for waiting for docker container actions
+      if (res.data.ok) {
+        //"Success toast"
+      } else {
+        // "error toast", res.data.message
+      }
+    } catch (error) {
+      // toast here
+      console.log(error);
+    } finally {
+      setContainerActionPending(false);
+    } 
+  }
+
 
   return (
     <div className="settings-overlay" onClick={() => setDockerServiceShowing(null)}>
       <div className="settings" onClick={(e) => e.stopPropagation()}>
         <div className="settings-row">
           <h2>{project}</h2>
-          <button onClick={() => setDockerServiceShowing(null)}>Close</button>
+          <div className="modal-top-buttons">
+            <button className="favorite-button">Star</button>
+            <button onClick={() => setDockerServiceShowing(null)}>Close</button>
+          </div>
         </div>
 
         {/* Status dot, which server it runs on, and where to reach it */}
@@ -133,16 +164,29 @@ function ServiceModal({ project, groupedDockerContainers, setDockerServiceShowin
           )}
         </div>
 
+        {/* Start, restart or stop every container in this project */}
+        <div className="action-row">
+          <button disabled={containerActionPending} onClick={() => executeDockerProjectAction("start")}>Start</button>
+          <button disabled={containerActionPending} onClick={() => executeDockerProjectAction("stop")}>Stop</button>
+          <button disabled={containerActionPending} onClick={() => executeDockerProjectAction("restart")}>Restart</button>
+        </div>
+
         {/* One row per container in this project */}
         <div className="container-list">
           {groupedDockerContainers.map((container) => (
             <div className="container-row" key={container.name}>
               <span className={`service-dot ${container.status === "ACTIVE" ? "up" : "down"}`}></span>
               <span className="container-name">
-                {container.name}
+                {container.name} {getContainerPorts(container)}
               </span>
             </div>
           ))}
+        </div>
+
+        {/* The newest lines from this service's containers */}
+        <div className="logs-section">
+          <h3>Recent logs</h3>
+          <div className="logs-box"></div>
         </div>
       </div>
     </div>

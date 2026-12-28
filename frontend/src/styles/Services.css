@@ -79,3 +79,37 @@
   align-items: center;
   gap: 8px;
 }
+
+/* Star and Close, side by side in the modal title row */
+.modal-top-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+/* The three project-wide action buttons, sharing the width evenly */
+.action-row {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.action-row button {
+  flex: 1;
+}
+
+/* Takes the leftover height in the modal */
+.logs-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.logs-box {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-family: monospace;
+}
