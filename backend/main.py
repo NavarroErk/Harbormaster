@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from pathlib import Path
 from typing import Any, Literal
 from picogrid_ecn_client.exceptions import OutcomeUnknownError
+from datetime import datetime, timezone
 import asyncio
 import json
 import uuid
@@ -74,7 +75,18 @@ def get_disk_usages_prometheus():
 
 @api.get("/docker_containers")
 def get_docker_containers() -> list[dict]:
-    return [entity for entity in entities.values() if entity["type"] == "container"]
+    now = datetime.now(timezone.utc)
+    
+    containers_list = []
+    for entity in entities.values():
+        if entity["type"] != "container":
+            continue
+        if ((now - entity["last_seen"]).total_seconds() > 15):
+            containers_list.append({**entity, "status" : "INACTIVE"})
+        else:
+            containers_list.append(entity)
+    
+    return containers_list
 
 
 
